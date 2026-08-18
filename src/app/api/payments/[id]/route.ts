@@ -69,10 +69,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   // query really does fail this way, not just in theory.
   const { data: instalment } = await supabase
     .from("instalments")
-    .select("vehicle_id, vehicles!vehicle_id(make,model,year)")
+    .select("vehicle_id, vehicles!vehicle_id(make,model,year,vin,engine_number)")
     .eq("id", payment.instalment_id)
     .maybeSingle();
-  const vehicleInfo = instalment?.vehicles as unknown as { make: string; model: string; year: number } | null;
+  const vehicleInfo = instalment?.vehicles as unknown as {
+    make: string;
+    model: string;
+    year: number;
+    vin: string | null;
+    engine_number: string | null;
+  } | null;
   const description = vehicleInfo
     ? `Instalment payment #${payment.payment_number ?? "—"} — ${vehicleInfo.year} ${vehicleInfo.make} ${vehicleInfo.model}`
     : `Instalment payment #${payment.payment_number ?? "—"}`;
@@ -87,7 +93,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       customer_id: payment.customer_id,
       instalment_id: payment.instalment_id,
       payment_id: id,
-      line_items: [{ description, quantity: 1, unit_price_kobo: incrementKobo, amount_kobo: incrementKobo }],
+      line_items: [
+        {
+          description,
+          quantity: 1,
+          unit_price_kobo: incrementKobo,
+          amount_kobo: incrementKobo,
+          vin: vehicleInfo?.vin ?? null,
+          engine_number: vehicleInfo?.engine_number ?? null,
+        },
+      ],
       subtotal_kobo: incrementKobo,
       vat_exempt: true,
       vat_amount_kobo: 0,

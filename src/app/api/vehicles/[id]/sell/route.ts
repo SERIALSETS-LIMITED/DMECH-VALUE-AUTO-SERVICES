@@ -53,7 +53,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // invoice shows exactly sale_price_kobo, the price already agreed
   // throughout the rest of the app, rather than silently adding a charge on
   // top until staff confirm the correct VAT treatment with their accountant.
-  const description = `${vehicle.year} ${vehicle.make} ${vehicle.model}${vehicle.vin ? ` (VIN: ${vehicle.vin})` : ""}`;
+  const description = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const { data: buyer } = await supabase.from("customers").select("user_id, phone, tin").eq("id", customerId).maybeSingle();
   const { data: invoice } = await supabase
     .from("invoices")
@@ -69,6 +69,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           amount_kobo: vehicle.sale_price_kobo,
           // 8703 — Harmonized System code for motor cars/passenger vehicles.
           hsn_code: "8703",
+          vin: vehicle.vin ?? null,
+          engine_number: vehicle.engine_number ?? null,
         },
       ],
       subtotal_kobo: vehicle.sale_price_kobo,
@@ -102,6 +104,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             unit_price_kobo: vehicle.sale_price_kobo,
             amount_kobo: vehicle.sale_price_kobo,
             hsn_code: "8703",
+            vin: vehicle.vin ?? null,
+            engine_number: vehicle.engine_number ?? null,
           },
         ],
         subtotal_kobo: vehicle.sale_price_kobo,

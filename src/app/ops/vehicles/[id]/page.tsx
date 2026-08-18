@@ -93,6 +93,9 @@ export default async function VehicleDetailPage({
           {vehicle.vin && (
             <span style={{ color: "var(--subtle)", fontSize: 12 }}>VIN: {vehicle.vin}</span>
           )}
+          {vehicle.engine_number && (
+            <span style={{ color: "var(--subtle)", fontSize: 12 }}>Engine: {vehicle.engine_number}</span>
+          )}
         </div>
 
         <div className="ops-stage-bar">

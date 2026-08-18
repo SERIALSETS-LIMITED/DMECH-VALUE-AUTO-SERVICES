@@ -50,6 +50,7 @@ export function VehicleIntakeForm({ customers }: Props) {
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
   const [vin, setVin] = useState("");
+  const [engineNumber, setEngineNumber] = useState("");
   const [lotNumber, setLotNumber] = useState("");
   const [colour, setColour] = useState("");
   const [fuelType, setFuelType] = useState<FuelType>("petrol");
@@ -98,6 +99,7 @@ export function VehicleIntakeForm({ customers }: Props) {
           model,
           year: parseInt(year, 10),
           vin: vin || null,
+          engine_number: engineNumber || null,
           lot_number: lotNumber || null,
           colour: colour || null,
           fuel_type: fuelType,
@@ -167,6 +169,10 @@ export function VehicleIntakeForm({ customers }: Props) {
               <div>
                 <label className="ops-field-label" htmlFor="in-vin">VIN (optional)</label>
                 <input id="in-vin" className="ops-input" value={vin} onChange={(e) => setVin(e.target.value)} />
+              </div>
+              <div>
+                <label className="ops-field-label" htmlFor="in-engine-number">Engine Number (optional)</label>
+                <input id="in-engine-number" className="ops-input" value={engineNumber} onChange={(e) => setEngineNumber(e.target.value)} />
               </div>
               <div>
                 <label className="ops-field-label" htmlFor="in-lot">Lot Number (optional — auction reference)</label>
@@ -343,11 +349,11 @@ export function VehicleIntakeForm({ customers }: Props) {
         <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 2 }}>
           {make || model || year ? `${year} ${make} ${model}`.trim() : "New Vehicle"}
         </div>
-        {(vin || lotNumber) && (
+        {(vin || engineNumber || lotNumber) && (
           <div style={{ fontSize: 12, color: "var(--subtle)", marginBottom: 14 }}>
-            {vin && `VIN: ${vin}`}
-            {vin && lotNumber && " · "}
-            {lotNumber && `Lot: ${lotNumber}`}
+            {[vin && `VIN: ${vin}`, engineNumber && `Engine: ${engineNumber}`, lotNumber && `Lot: ${lotNumber}`]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         )}
 

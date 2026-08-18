@@ -11,7 +11,7 @@ const EDIT_ROLES: StaffRole[] = ["super_admin", "managing_partner", "ops_manager
 // regardless of what the client sends; staff publish later from the edit
 // form once the listing is actually ready.
 const WRITABLE = [
-  "make", "model", "year", "vin", "lot_number", "colour", "fuel_type", "engine_cc", "battery_range_km",
+  "make", "model", "year", "vin", "engine_number", "lot_number", "colour", "fuel_type", "engine_cc", "battery_range_km",
   "source_region", "source_detail", "condition", "use_categories", "acquisition_channel",
   "purchase_price_usd_cents", "shipping_cost_usd_cents", "customs_duty_kobo", "cost_basis_kobo",
   "consignor_customer_id", "consignment_commission_pct", "trade_in_credit_kobo", "history_report",
@@ -20,7 +20,7 @@ const WRITABLE = [
 // Freeform text fields prone to stray leading/trailing whitespace from
 // manual entry -- trimmed at the boundary so it can never reach the DB,
 // rather than relying on every future intake form to get this right.
-const TRIM_FIELDS = ["make", "model", "vin", "lot_number", "colour", "source_detail"] as const;
+const TRIM_FIELDS = ["make", "model", "vin", "engine_number", "lot_number", "colour", "source_detail"] as const;
 
 // Import-channel vehicles start their lifecycle at 'sourced' (the first
 // stage in LIFECYCLE_STAGES_BY_CHANNEL.import); every other channel starts

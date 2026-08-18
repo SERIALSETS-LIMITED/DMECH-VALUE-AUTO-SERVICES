@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
   const supabase = createServiceClient();
 
-  const { data: vehicle } = await supabase.from("vehicles").select("make, model, year, vin, sale_price_kobo").eq("id", vehicleId).maybeSingle();
+  const { data: vehicle } = await supabase.from("vehicles").select("make, model, year, vin, engine_number, sale_price_kobo").eq("id", vehicleId).maybeSingle();
   if (!vehicle?.sale_price_kobo) {
     return NextResponse.json({ error: "This vehicle has no sale price set yet." }, { status: 400 });
   }
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const description = `${vehicle.year} ${vehicle.make} ${vehicle.model}${vehicle.vin ? ` (VIN: ${vehicle.vin})` : ""}`;
+  const description = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const { data: customer } = await supabase.from("customers").select("tin").eq("id", customerId).maybeSingle();
 
   // The master invoice for the whole purchase -- previously an instalment
@@ -120,6 +120,8 @@ export async function POST(request: Request) {
           unit_price_kobo: totalPriceKobo,
           amount_kobo: totalPriceKobo,
           hsn_code: "8703",
+          vin: vehicle.vin ?? null,
+          engine_number: vehicle.engine_number ?? null,
         },
       ],
       subtotal_kobo: totalPriceKobo,
@@ -153,7 +155,16 @@ export async function POST(request: Request) {
         vehicle_id: vehicleId,
         customer_id: customerId,
         instalment_id: instalment.id,
-        line_items: [{ description: depositDescription, quantity: 1, unit_price_kobo: depositAmountKobo, amount_kobo: depositAmountKobo }],
+        line_items: [
+          {
+            description: depositDescription,
+            quantity: 1,
+            unit_price_kobo: depositAmountKobo,
+            amount_kobo: depositAmountKobo,
+            vin: vehicle.vin ?? null,
+            engine_number: vehicle.engine_number ?? null,
+          },
+        ],
         subtotal_kobo: depositAmountKobo,
         vat_exempt: true,
         vat_amount_kobo: 0,

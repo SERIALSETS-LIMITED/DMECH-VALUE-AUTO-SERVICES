@@ -290,6 +290,7 @@ export interface Vehicle {
   model: string;
   year: number;
   vin: string | null;
+  engine_number: string | null;
   colour: string | null;
   engine_cc: number | null;
   fuel_type: FuelType | null;
@@ -578,6 +579,11 @@ export interface InvoiceLineItem {
   // motor vehicle, "8708" for vehicle parts. Optional freeform: workshop
   // labor and misc lines don't have a real goods HS code.
   hsn_code?: string | null;
+  // Structured vehicle identifiers, rendered as a secondary line under the
+  // description on the invoice/receipt PDF -- not present on non-vehicle
+  // line items (workshop labor, misc fees).
+  vin?: string | null;
+  engine_number?: string | null;
 }
 
 // 'B2B' when the customer has a TIN on file, 'B2C' otherwise -- computed

@@ -87,6 +87,7 @@ const s = StyleSheet.create({
   tableHeaderText: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#ffffff" },
   tableRow: { flexDirection: "row", paddingVertical: 7, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: "#f0f0f0" },
   colDesc: { flex: 4 },
+  colDescMeta: { fontSize: 8, color: "#999999", marginTop: 2 },
   colHsn: { flex: 1, textAlign: "right", color: "#999999" },
   colQty: { flex: 1, textAlign: "right" },
   colPrice: { flex: 2, textAlign: "right" },
@@ -203,15 +204,23 @@ export function InvoicePDF({ invoice, business, customer, logoDataUri, vehiclePh
           <Text style={[s.tableHeaderText, s.colPrice]}>Unit Price</Text>
           <Text style={[s.tableHeaderText, s.colAmount]}>Amount</Text>
         </View>
-        {invoice.line_items.map((item, i) => (
+        {invoice.line_items.map((item, i) => {
+          const idMeta = [item.vin && `VIN: ${item.vin}`, item.engine_number && `Engine No: ${item.engine_number}`]
+            .filter(Boolean)
+            .join("   ");
+          return (
           <View key={i} style={s.tableRow}>
-            <Text style={s.colDesc}>{safe(item.description)}</Text>
+            <View style={s.colDesc}>
+              <Text>{safe(item.description)}</Text>
+              {idMeta && <Text style={s.colDescMeta}>{idMeta}</Text>}
+            </View>
             <Text style={s.colHsn}>{item.hsn_code || "—"}</Text>
             <Text style={s.colQty}>{item.quantity}</Text>
             <Text style={s.colPrice}>{fmt(item.unit_price_kobo)}</Text>
             <Text style={s.colAmount}>{fmt(item.amount_kobo)}</Text>
           </View>
-        ))}
+          );
+        })}
 
         <View style={s.totalsWrap}>
           <View style={s.totalsBox}>
