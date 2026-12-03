@@ -10,6 +10,10 @@ interface LineItemDraft {
   quantity: string;
   unitPriceNaira: string;
   hsnCode: string;
+  // Not editable in the form -- carried through unchanged so saving an
+  // edited sale/instalment invoice keeps its vehicle identifiers.
+  vin?: string | null;
+  engineNumber?: string | null;
 }
 
 interface VehicleOption {
@@ -127,6 +131,8 @@ export function InvoiceForm({ customers, vehicles, editing }: Props) {
               quantity: Number(item.quantity) || 0,
               unit_price_kobo: toKobo(Number(item.unitPriceNaira) || 0),
               hsn_code: item.hsnCode.trim() || null,
+              vin: item.vin ?? null,
+              engine_number: item.engineNumber ?? null,
             })),
         }),
       });

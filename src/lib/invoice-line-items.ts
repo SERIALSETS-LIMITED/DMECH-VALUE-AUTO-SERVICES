@@ -12,10 +12,22 @@ export function parseLineItems(rawItems: unknown): InvoiceLineItem[] {
       const quantity = Number(i.quantity);
       const unitPriceKobo = Number(i.unit_price_kobo);
       const hsnCode = typeof i.hsn_code === "string" && i.hsn_code.trim() ? i.hsn_code.trim() : null;
+      // Vehicle identifiers set server-side on sale/instalment invoices --
+      // kept on round-trip so editing an invoice doesn't silently drop them.
+      const vin = typeof i.vin === "string" && i.vin.trim() ? i.vin.trim() : null;
+      const engineNumber = typeof i.engine_number === "string" && i.engine_number.trim() ? i.engine_number.trim() : null;
       if (!description || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitPriceKobo) || unitPriceKobo < 0) {
         return null;
       }
-      return { description, quantity, unit_price_kobo: unitPriceKobo, amount_kobo: Math.round(quantity * unitPriceKobo), hsn_code: hsnCode } as InvoiceLineItem;
+      return {
+        description,
+        quantity,
+        unit_price_kobo: unitPriceKobo,
+        amount_kobo: Math.round(quantity * unitPriceKobo),
+        hsn_code: hsnCode,
+        ...(vin ? { vin } : {}),
+        ...(engineNumber ? { engine_number: engineNumber } : {}),
+      } as InvoiceLineItem;
     })
     .filter((item: InvoiceLineItem | null): item is InvoiceLineItem => item !== null);
 }

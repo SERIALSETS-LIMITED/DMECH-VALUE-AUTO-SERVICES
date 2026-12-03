@@ -61,6 +61,8 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
       quantity: String(item.quantity),
       unitPriceNaira: String(fromKobo(item.unit_price_kobo)),
       hsnCode: item.hsn_code ?? "",
+      vin: item.vin ?? null,
+      engineNumber: item.engine_number ?? null,
     })),
   };
 
